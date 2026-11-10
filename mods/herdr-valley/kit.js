@@ -3,7 +3,7 @@
 
 import { div, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { settings, shared, spaces, agents, panes } from "herdr";
+import { settings, shared, spaces, agents } from "herdr";
 
 export const ASSETS = "mods/herdr-valley";
 export const FONT = "Pixelify Sans";
@@ -73,11 +73,13 @@ export function own(el) {
 
 export const VILLAGERS = ["Maple", "Juniper", "Basil", "Clover", "Hazel", "Rowan", "Sorrel", "Fern", "Briar", "Alder", "Poppy", "Linden"];
 
-/** Which villager an agent is: its terminal number picks one of the twelve. */
+/** Which villager an agent is. Terminal addresses count up in base 36 (t9,
+ *  ta ... tz, t10), with a "machine/" prefix on other machines, so the number
+ *  after the t picks one of the twelve and neighbours get different villagers. */
 export function villagerOf(address) {
-  const m = /(\d+)\s*$/.exec(String(address ?? ""));
-  const n = m ? Number(m[1]) : 0;
-  return n % VILLAGERS.length;
+  const id = String(address ?? "").split("/").pop().replace(/^t/, "");
+  const n = parseInt(id, 36);
+  return (Number.isFinite(n) ? n : 0) % VILLAGERS.length;
 }
 
 /** A villager's portrait in a small ink frame. `glow`: they are the one talking. */
@@ -94,9 +96,6 @@ export function portrait(v, size, o = {}) {
 
 export const MAX_HEARTS = 10;
 export const POINTS = { finished: 2, answered: 1 };
-const FRIENDS = "herdr-valley.friends";
-const JOURNAL = "herdr-valley.journal";
-const DEMO = "herdr-valley.demo";
 
 export function heartsFor(points) {
   const p = Math.max(0, Number(points) || 0);
@@ -109,65 +108,47 @@ export function hearts(count, size, night = isNight()) {
   return h_flex().gap(2).items_center().children(row);
 }
 
-// ---- the world, or a made-up one for screenshots
+// ---- the world, or only the staged part of it
 //
-// Demo mode is switched with `herdr-app do herdr-valley.demo`, or a right-click
-// on the title. It swaps spaces, agents, friendship and journal for placeholder
-// data and never writes over the real ones.
+// Stage mode is for taking pictures without showing a real workspace. While
+// any space is staged, every role shows only the staged spaces and their
+// agents, and friendship is kept under separate keys so the real hearts are
+// never touched. Nothing here is made up: staged agents are real terminals.
+//   herdr-app do herdr-valley.stage     stage or unstage the shown space
+//   herdr-app do herdr-valley.seed      give the staged villagers some history
+//   herdr-app do herdr-valley.unstage   leave stage mode and forget its hearts
 
-export function demo() {
-  return shared(DEMO) === true;
+export function staged() {
+  const s = shared(KEYS.STAGE);
+  return Array.isArray(s) && s.length ? s : null;
 }
-
-const DEMO_AGENTS = [
-  { address: "t16", status: "blocked", tab_name: "fix-flaky-tests", space_name: "bakery-site", program: { name: "Claude Code", agent: true }, focused: true, seq: 3 },
-  { address: "t5", status: "working", tab_name: "auth-refactor", space_name: "bakery-site", program: { name: "Claude Code", agent: true }, focused: false, seq: 2 },
-  { address: "t9", status: "done", tab_name: "docs-pass", space_name: "bakery-site", program: { name: "Codex", agent: true }, focused: false, seq: 1 },
-];
-const DEMO_SPACES = [
-  { id: "demo-1", name: "bakery-site", active: true, status: "blocked", tabs: [
-    { id: "demo-t1", name: "fix-flaky-tests", active: true, status: "blocked" },
-    { id: "demo-t2", name: "auth-refactor", active: false, status: "working" },
-    { id: "demo-t3", name: "docs-pass", active: false, status: "done" } ] },
-  { id: "demo-2", name: "recipe-api", active: false, status: null, tabs: [{ id: "demo-t4", name: "1", active: true, status: null }] },
-];
 
 export function world() {
-  if (!demo()) return { spaces: spaces(), agents: agents(), demo: false };
-  return { spaces: DEMO_SPACES, agents: DEMO_AGENTS, demo: true };
+  const st = staged();
+  if (!st) return { spaces: spaces(), agents: agents(), staged: false };
+  return { spaces: spaces().filter((s) => st.includes(s.id)), agents: agents().filter((a) => st.includes(a.space)), staged: true };
 }
 
-/** In demo mode a pane header borrows a made-up agent, in pane order. */
+/** A pane's agent, if its program reports a status. */
 export function agentOfPane(p) {
-  if (!p) return null;
-  if (demo()) {
-    const mine = panes().filter((x) => x.tab === p.tab);
-    return DEMO_AGENTS[mine.findIndex((x) => x.pane === p.pane)] ?? null;
-  }
-  return p.status && p.terminal ? { address: p.terminal, status: p.status, program: p.program } : null;
+  return p && p.status && p.terminal ? { address: p.terminal, status: p.status, program: p.program } : null;
 }
+
+export const KEYS = {
+  STAGE: "herdr-valley.stage",
+  get FRIENDS() { return staged() ? "herdr-valley.stage.friends" : "herdr-valley.friends"; },
+  get JOURNAL() { return staged() ? "herdr-valley.stage.journal" : "herdr-valley.journal"; },
+};
 
 export function friends() {
-  if (demo()) return { 4: 14, 5: 7, 9: 3 };
-  const f = shared(FRIENDS);
+  const f = shared(KEYS.FRIENDS);
   return f && typeof f === "object" ? f : {};
 }
 
 export function journal() {
-  if (demo()) {
-    const now = Date.now(), min = 60000;
-    return [
-      { at: now - 2 * min, v: 4, kind: "asked", where: "fix-flaky-tests" },
-      { at: now - 9 * min, v: 9, kind: "finished", where: "docs-pass" },
-      { at: now - 31 * min, v: 5, kind: "answered", where: "auth-refactor" },
-      { at: now - 48 * min, v: 4, kind: "finished", where: "cart-timeouts" },
-    ];
-  }
-  const j = shared(JOURNAL);
+  const j = shared(KEYS.JOURNAL);
   return Array.isArray(j) ? j : [];
 }
-
-export const KEYS = { FRIENDS, JOURNAL, DEMO };
 
 export function clock(at = Date.now()) {
   const d = new Date(at);

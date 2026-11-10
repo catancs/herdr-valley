@@ -1,0 +1,27 @@
+\033[2m>\033[0m review the opening hours change before I merge it
+
+\033[32m●\033[0m Bash(git diff main...opening-hours --stat)
+  \033[2m⎿\033[0m  src/hours/schedule.ts      | 46 \033[32m+++++\033[0m\033[31m--\033[0m
+     src/hours/holidays.ts      | 31 \033[32m++++\033[0m
+     src/pages/visit.astro      | 12 \033[32m+\033[0m\033[31m-\033[0m
+     3 files changed, 71 insertions(+), 18 deletions(-)
+
+\033[32m●\033[0m Read(src/hours/schedule.ts)
+  \033[2m⎿\033[0m  Read 112 lines
+
+\033[32m●\033[0m Two things so far.
+
+  \033[1m1. Sunday closes an hour early.\033[0m \033[2mschedule.ts:58\033[0m
+     The table says 16:00 but the shop sign and the
+     old page both say 17:00.
+
+  \033[1m2. Holidays ignore the year.\033[0m \033[2mholidays.ts:14\033[0m
+     Easter Monday is stored as a fixed date, so it
+     is right for 2026 and wrong after that.
+
+\033[32m●\033[0m Checking how the page renders a closed day.
+
+\033[32m●\033[0m Read(src/pages/visit.astro)
+  \033[2m⎿\033[0m  Read 67 lines
+
+\033[33m✻\033[0m \033[33mProofing…\033[0m \033[2m(48s · ↓ 2.1k tokens)\033[0m

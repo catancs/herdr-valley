@@ -1,0 +1,7 @@
+\033[2m>\033[0m bring the README up to date with the new scripts
+
+\033[32m●\033[0m Update(README.md)
+  \033[2m⎿\033[0m  Updated with 22 additions and 9 removals
+
+\033[32m●\033[0m Done. The README now covers pnpm dev, pnpm e2e and
+  the deploy script, and the old gulp section is gone.

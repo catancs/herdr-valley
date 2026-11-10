@@ -1,0 +1,12 @@
+\033[2m>\033[0m move the session checks into one middleware
+
+\033[32m●\033[0m Read(src/auth/session.ts)
+  \033[2m⎿\033[0m  Read 96 lines
+
+\033[32m●\033[0m Write(src/middleware/auth.ts)
+  \033[2m⎿\033[0m  Wrote 34 lines
+
+\033[32m●\033[0m Bash(pnpm test auth)
+  \033[2m⎿\033[0m  14 passed, 2 pending
+
+\033[33m✻\033[0m \033[33mKneading…\033[0m \033[2m(2m 10s · ↓ 6.4k tokens)\033[0m

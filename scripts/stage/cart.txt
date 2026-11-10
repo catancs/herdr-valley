@@ -1,0 +1,3 @@
+\033[2m>\033[0m thanks, that fixed the basket total
+
+\033[32m●\033[0m Glad it works. I'm here when you need me.

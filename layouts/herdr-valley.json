@@ -1,18 +1,29 @@
 {
   "id": "root",
   "type": "row",
-  "theme": { "light": "herdr-valley", "dark": "herdr-valley-night" },
+  "theme": {
+    "light": "herdr-valley",
+    "dark": "herdr-valley-night"
+  },
   "ui_font": "Pixelify Sans",
   "preview": "layouts/herdr-valley.svg",
   "titlebar": "none",
-  "traffic_lights": [12, 16],
+  "traffic_lights": [
+    12,
+    16
+  ],
   "background": "canvas",
-  "terminal_padding": [12, 10],
+  "terminal_padding": [
+    12,
+    10
+  ],
   "children": [
     {
       "id": "sidebar",
       "type": "column",
-      "size": { "px": 250 },
+      "size": {
+        "px": 250
+      },
       "min": 200,
       "max": 420,
       "background": "canvas",
@@ -20,14 +31,26 @@
         {
           "id": "brand",
           "type": "block",
-          "size": { "px": 44 },
+          "size": {
+            "px": 44
+          },
           "window_drag": true,
-          "content": { "mod": "herdr-valley", "props": { "role": "brand" } }
+          "content": {
+            "mod": "herdr-valley",
+            "props": {
+              "role": "brand"
+            }
+          }
         },
         {
           "id": "farm",
           "type": "block",
-          "content": { "mod": "herdr-valley", "props": { "role": "farm" } }
+          "content": {
+            "mod": "herdr-valley",
+            "props": {
+              "role": "farm"
+            }
+          }
         }
       ]
     },
@@ -39,23 +62,25 @@
         {
           "id": "tabs",
           "type": "block",
-          "size": { "px": 44 },
+          "size": {
+            "px": 44
+          },
           "window_drag": true,
-          "content": { "mod": "herdr-valley", "props": { "role": "tabs" } }
+          "content": {
+            "mod": "herdr-valley",
+            "props": {
+              "role": "tabs"
+            }
+          }
         },
         {
           "id": "work-body",
           "type": "row",
-          "padding": [0, 8],
-          "gap": 8,
-          "floating": [
-            {
-              "id": "dialogue",
-              "content": { "mod": "herdr-valley", "props": { "role": "dialogue" } },
-              "edge": "bottom",
-              "align": "center"
-            }
+          "padding": [
+            0,
+            8
           ],
+          "gap": 8,
           "children": [
             {
               "id": "main",
@@ -67,21 +92,47 @@
                   "radius": 0,
                   "background": "background",
                   "lone": true,
-                  "border": { "width": 3, "color": "border" },
-                  "focus": { "width": 3, "color": "accent" },
+                  "border": {
+                    "width": 3,
+                    "color": "border"
+                  },
+                  "focus": {
+                    "width": 3,
+                    "color": "accent"
+                  },
                   "header": {
-                    "content": { "mod": "herdr-valley", "props": { "role": "pane" } },
+                    "content": {
+                      "mod": "herdr-valley",
+                      "props": {
+                        "role": "pane"
+                      }
+                    },
                     "height": 30,
                     "position": "top",
                     "reveal": "always"
                   }
                 }
-              }
+              },
+              "floating": [
+                {
+                  "id": "dialogue",
+                  "content": {
+                    "mod": "herdr-valley",
+                    "props": {
+                      "role": "dialogue"
+                    }
+                  },
+                  "edge": "bottom",
+                  "align": "end"
+                }
+              ]
             },
             {
               "id": "panel",
               "type": "column",
-              "size": { "px": 250 },
+              "size": {
+                "px": 250
+              },
               "min": 220,
               "max": 700,
               "children": [
@@ -93,17 +144,46 @@
                     {
                       "id": "friends",
                       "type": "block",
-                      "content": { "mod": "herdr-valley", "props": { "role": "friends" } }
+                      "content": {
+                        "mod": "herdr-valley",
+                        "props": {
+                          "role": "friends"
+                        }
+                      }
                     },
-                    { "id": "files", "type": "block", "content": { "mod": "files" } },
-                    { "id": "changes", "type": "block", "content": { "mod": "changes" } }
+                    {
+                      "id": "files",
+                      "type": "block",
+                      "content": {
+                        "mod": "files"
+                      }
+                    },
+                    {
+                      "id": "changes",
+                      "type": "block",
+                      "content": {
+                        "mod": "changes"
+                      }
+                    }
                   ]
                 }
               ]
             }
           ]
         },
-        { "id": "sill", "type": "block", "size": { "px": 8 }, "content": { "mod": "herdr-valley", "props": { "role": "sill" } } }
+        {
+          "id": "sill",
+          "type": "block",
+          "size": {
+            "px": 8
+          },
+          "content": {
+            "mod": "herdr-valley",
+            "props": {
+              "role": "sill"
+            }
+          }
+        }
       ]
     }
   ]

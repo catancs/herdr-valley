@@ -13,7 +13,7 @@ export default class Dialogue {
 
   news(w) {
     const list = w.agents
-      .filter((a) => (a.status === "blocked" || a.status === "done") && (w.demo || !a.focused))
+      .filter((a) => (a.status === "blocked" || a.status === "done") && !a.focused)
       .filter((a) => !this.dismissed.has(`${a.address}:${a.status}`))
       .sort((a, b) => (a.status === "blocked") - (b.status === "blocked") || a.seq - b.seq);
     return list.pop() ?? null;
@@ -45,7 +45,7 @@ export default class Dialogue {
     const says = blocked
       ? [`I need you over in ${where}.`, "Can you come and take a look?"]
       : [`All finished in ${where}.`, "Want to see what I did?"];
-    const go = () => { this.dismissed.add(key); if (!w.demo) run("agent.focus", { terminal: a.address }); };
+    const go = () => { this.dismissed.add(key); run("agent.focus", { terminal: a.address }); };
     const text = v_flex().w(380).gap(10)
       .child(v_flex().gap(2).text_size(15).children(says.map((l) => div().child(l))))
       .child(v_flex().gap(2).text_size(14)

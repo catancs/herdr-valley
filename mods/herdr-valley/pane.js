@@ -5,10 +5,9 @@
 import { div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { panes, props, run, home } from "herdr";
-import { palette, root, sprite, portrait, agentOfPane, villagerOf, VILLAGERS, STATUS_WORD, demo } from "./kit.js";
+import { palette, root, sprite, portrait, agentOfPane, villagerOf, VILLAGERS, STATUS_WORD } from "./kit.js";
 
 function folder(cwd) {
-  if (demo()) return "~/bakery-site";
   if (!cwd) return "";
   const h = home();
   return cwd === h ? "~" : cwd.startsWith(h + "/") ? "~" + cwd.slice(h.length) : cwd;

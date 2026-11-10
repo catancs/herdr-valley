@@ -16,13 +16,13 @@ export default class Farm {
   }
 
   space(P, w, s) {
-    const hands = w.agents.filter((a) => (w.demo ? a.space_name === s.name : a.space === s.id)).length;
+    const hands = w.agents.filter((a) => a.space === s.id).length;
     return h_flex().id(`farm-${s.id}`).px(4).py(3).gap(8).items_center().bg(s.active ? P.parchLo : P.parch)
       .hover((st) => st.bg(P.parchLo))
-      .on_click(() => { if (!w.demo) run("space.select", { id: s.id }); })
+      .on_click(() => run("space.select", { id: s.id }))
       .on_mouse_down("right", (_e, cx) => {
         cx.stop_propagation();
-        if (!w.demo) openOverlay({ mod: "menu", kind: "popup", width: 200, height: 260, props: { tab: "space", target: { id: s.id } } });
+        openOverlay({ mod: "menu", kind: "popup", width: 200, height: 260, props: { tab: "space", target: { id: s.id } } });
       })
       .child(sprite(hands ? "sprout" : "seed", 16))
       .child(v_flex().flex_1().min_w(0)
@@ -45,7 +45,7 @@ export default class Farm {
     const where = /^\d+$/.test(a.tab_name) ? a.space_name : here ? a.tab_name : `${a.space_name} / ${a.tab_name}`;
     return h_flex().id(`hand-${a.address}`).px(4).py(4).gap(8).items_center().bg(a.focused ? P.parchLo : P.parch)
       .hover((st) => st.bg(P.parchLo))
-      .on_click(() => { if (!w.demo) run("agent.focus", { terminal: a.address }); })
+      .on_click(() => run("agent.focus", { terminal: a.address }))
       .child(portrait(v, 30, { P, glow: blocked }))
       .child(v_flex().flex_1().min_w(0)
         .child(h_flex().gap(6).items_center()
@@ -61,7 +61,7 @@ export default class Farm {
     const w = world();
     const points = friends();
     const hands = [...w.agents].sort((a, b) => (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9));
-    if (!w.demo) setAgentOrder(hands.map((a) => a.address));
+    setAgentOrder(hands.map((a) => a.address));
     const plus = div().id("farm-new").w(18).h(18).flex().items_center().justify_center().font_weight(700)
       .hover((st) => st.bg(P.parchLo)).on_click(() => run("space.new")).child("+");
     const body = v_flex().id("farm-scroll").size_full().p(8).gap(5).overflow_y_scrollbar()

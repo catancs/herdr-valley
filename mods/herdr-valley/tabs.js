@@ -4,8 +4,8 @@
 
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { agents, panes, run, openOverlay, window, layout, settings, shared, setShared, nextCommand } from "herdr";
-import { palette, root, frame, sprite, own, world, demo, clock, villagerOf, isNight, POINTS, KEYS } from "./kit.js";
+import { spaces, panes, run, openOverlay, window, layout, settings, shared, setShared, nextCommand } from "herdr";
+import { palette, root, frame, sprite, own, world, staged, clock, villagerOf, isNight, POINTS, KEYS } from "./kit.js";
 
 const DAYS = ["Sun.", "Mon.", "Tue.", "Wed.", "Thu.", "Fri.", "Sat."];
 const JOURNAL_MAX = 30;
@@ -27,16 +27,38 @@ export default class Tabs {
     cx.spawn(async (cx) => {
       for (;;) {
         const c = await nextCommand();
-        if (c === "demo") setShared(KEYS.DEMO, !demo());
+        this.command(c);
         cx.notify();
       }
     });
   }
 
+  // Stage mode, for pictures (see kit.js).
+  command(c) {
+    const now = staged() ?? [];
+    if (c === "stage") {
+      const id = spaces().find((s) => s.active)?.id;
+      if (id) setShared(KEYS.STAGE, now.includes(id) ? now.filter((x) => x !== id) : [...now, id]);
+    } else if (c === "unstage") {
+      if (now.length) { setShared(KEYS.FRIENDS, {}); setShared(KEYS.JOURNAL, []); }
+      setShared(KEYS.STAGE, []);
+    } else if (c === "seed" && now.length) {
+      // Some history for the staged villagers, so a picture shows hearts.
+      const list = world().agents, points = {}, lines = [], at = Date.now();
+      list.forEach((a, i) => {
+        const v = villagerOf(a.address);
+        points[v] = [14, 7, 3, 2][i] ?? 0;
+        if (i < 4) lines.push({ at: at - [2, 9, 31, 48][i] * 60000, v, kind: a.status === "blocked" ? "asked" : i === 2 ? "answered" : "finished", where: a.tab_name });
+      });
+      setShared(KEYS.FRIENDS, points);
+      setShared(KEYS.JOURNAL, lines);
+    } else return;
+    this.seen = {};
+  }
+
   // Friendship: finishing work earns points, answering a question earns a
   // point, and every change of note goes in the journal.
   observe() {
-    if (demo()) return;
     const stored = shared(KEYS.FRIENDS), storedJournal = shared(KEYS.JOURNAL);
     const points = stored && typeof stored === "object" ? { ...stored } : {};
     const lines = Array.isArray(storedJournal) ? [...storedJournal] : [];
@@ -48,7 +70,7 @@ export default class Tabs {
       lines.unshift({ at: Date.now(), v, kind, where: /^\d+$/.test(a.tab_name) ? a.space_name : a.tab_name });
       changed = true;
     };
-    for (const a of agents()) {
+    for (const a of world().agents) {
       live.add(a.address);
       const was = this.seen[a.address], now = a.status;
       this.seen[a.address] = now;
@@ -64,23 +86,22 @@ export default class Tabs {
   }
 
   sign(P, w, c) {
-    const real = !w.demo;
-    const program = real ? (panes().find((p) => p.tab === c.id && p.program?.agent)?.program ?? panes().find((p) => p.tab === c.id)?.program) : null;
+    const program = panes().find((p) => p.tab === c.id && p.program?.agent)?.program ?? panes().find((p) => p.tab === c.id)?.program;
     const name = c.named === false ? (program?.name ?? "Terminal") : c.name;
     return h_flex().id(`sign-${c.id}`).h(31).px(10).gap(6).items_center().flex_none()
       .border_t(3).border_l(3).border_r(3).border_color(P.ink)
       .bg(c.active ? P.parch : P.woodLo).text_color(c.active ? P.text : P.onWood)
-      .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); if (real && e.click_count === 2) run("tab.rename", { id: c.id }); })
-      .on_click(() => { if (real) run("tab.select", { id: c.id }); })
+      .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); if (e.click_count === 2) run("tab.rename", { id: c.id }); })
+      .on_click(() => run("tab.select", { id: c.id }))
       .on_mouse_down("right", (_e, cx) => {
         cx.stop_propagation();
-        if (real) openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: c.id, space: w.spaces.find((s) => s.active)?.id } } });
+        openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: c.id, space: w.spaces.find((s) => s.active)?.id } } });
       })
       .child(div().max_w(170).truncate().font_weight(c.active ? 700 : 400).child(c.zoomed ? `${name} Z` : name))
       .when(c.status === "working", (el) => el.child(div().w(14).flex_none().font_weight(700).frames([".", "..", "..."], 320)))
       .when(c.status === "blocked", (el) => el.child(sprite("bang", 6, 9)))
       .when(c.status === "done", (el) => el.child(sprite("star", 10)))
-      .when(c.active && real, (el) => el.child(div().id(`sign-x-${c.id}`).px(2).text_color(P.dim)
+      .when(c.active, (el) => el.child(div().id(`sign-x-${c.id}`).px(2).text_color(P.dim)
         .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
         .on_click((_e, cx) => { cx.stop_propagation(); run("tab.close", { id: c.id }); }).child("x")));
   }
